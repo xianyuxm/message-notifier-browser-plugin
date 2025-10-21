@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "消息通知器",
+  "version": "1.0",
+  "description": "当服务器有新消息时通知用户",
+  "permissions": [
+    "notifications",
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "消息通知器"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
