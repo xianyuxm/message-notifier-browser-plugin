@@ -167,29 +167,36 @@ async fetchMessages(apiUrl) {
   }
 
   // 开始轮询
-  startPolling(intervalInSeconds = 30) {
-    this.isRunning = true;
-    
-    // 清除现有警报
-    chrome.alarms.clear('messagePoll');
-    
-    // 创建新警报
-    chrome.alarms.create('messagePoll', {
-      periodInMinutes: intervalInSeconds / 60
-    });
-    
-    // 立即检查一次
-    this.checkForNewMessages();
-    
-    // 保存状态
-    chrome.storage.sync.set({ 
-      isRunning: true,
-      pollInterval: intervalInSeconds
-    });
-    
-    console.log(`开始轮询，间隔: ${intervalInSeconds}秒`);
+  async startPolling(intervalInSeconds = null) {
+  // 如果没有传入间隔，从存储中读取
+  if (intervalInSeconds === null) {
+    const result = await chrome.storage.sync.get(['pollInterval']);
+    intervalInSeconds = result.pollInterval || 30;
   }
-
+  
+  // 先停止现有的轮询
+  if (this.isRunning) {
+    await chrome.alarms.clear('messagePoll');
+  }
+  
+  this.isRunning = true;
+  
+  // 创建新警报
+  chrome.alarms.create('messagePoll', {
+    periodInMinutes: intervalInSeconds / 60
+  });
+  
+  // 立即检查一次
+  this.checkForNewMessages();
+  
+  // 保存状态
+  await chrome.storage.sync.set({ 
+    isRunning: true,
+    pollInterval: intervalInSeconds
+  });
+  
+  console.log(`开始轮询，间隔: ${intervalInSeconds}秒`);
+}
   // 停止轮询
   async stopPolling() {
     this.isRunning = false;
